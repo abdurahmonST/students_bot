@@ -1,0 +1,56 @@
+generator client {
+    provider = "prisma-client-js"
+}
+
+model Course {
+    id             Int      @id @default(autoincrement())
+    title          String
+    description    String
+    startDate      DateTime
+    endDate        DateTime
+    capacity       Int
+    seatsAvailable Int
+    price          Int
+    instructorId   Int?
+
+    instructor  Instructor?  @relation(fields: [instructorId], references: [id])
+    enrollments Enrollment[]
+
+    @@index([startDate])
+    @@index([endDate])
+}
+
+model Instructor {
+    id    Int     @id @default(autoincrement())
+    name  String
+    email String  @unique
+    bio   String?
+
+    courses Course[]
+}
+
+model Student {
+    id         Int      @id @default(autoincrement())
+    name       String
+    email      String   @unique
+    enrolledAt DateTime
+
+    enrollments Enrollment[]
+}
+
+model Enrollment {
+    id             Int       @id @default(autoincrement())
+    studentId      Int
+    courseId       Int
+    enrolledDate   DateTime
+    completed      Boolean   @default(false)
+    completionDate DateTime?
+    cancelled      Boolean   @default(false)
+
+    student Student @relation(fields: [studentId], references: [id])
+    course  Course  @relation(fields: [courseId], references: [id])
+
+    @@unique([studentId, courseId])
+    @@index([completed])
+    @@index([cancelled])
+}
